@@ -88,30 +88,29 @@ class RecipeRepositoryImpl(
 
 
     override suspend fun getRecipes(): List<Recipe> {
-        return try {
-            val recipesDto = remoteDataSource.getAllRecipesForUser(userId)
-            recipesDto.map { RecipeNetworkMapper.mapToDomain(it) }
-        } catch (e: Exception) {
-            val recipeEntities = localDataSource.getRecipes()
-            recipeEntities.map { entity ->
-                val categories = getCategoriesForRecipe(entity.id)
-                val ingredients = getIngredientsForRecipe(entity.id)
-                Recipe(
-                    id = entity.id,
-                    title = entity.title,
-                    description = entity.description,
-                    categories = categories.map { it.toDomain() },
-                    ingredients = ingredients,
-                    author = entity.author,
-                    previewImageUrl = entity.previewImageUrl,
-                    cookingTimeMinutes = entity.cookingTimeMinutes,
-                    createdAt = entity.createdAt,
-                    updatedAt = entity.updatedAt,
-                    likesCount = entity.likesCount,
-                    isFavorite = isRecipeFavorite(userId,entity.id),
-                    isLiked = isRecipeLiked(userId,entity.id)
-                )
-            }
+        val recipesDto = remoteDataSource.getAllRecipesForUser(userId)
+        if (recipesDto.isNotEmpty()) {
+            return recipesDto.map { RecipeNetworkMapper.mapToDomain(it) }
+        }
+        val recipeEntities = localDataSource.getRecipes()
+        return recipeEntities.map { entity ->
+            val categories = getCategoriesForRecipe(entity.id)
+            val ingredients = getIngredientsForRecipe(entity.id)
+            Recipe(
+                id = entity.id,
+                title = entity.title,
+                description = entity.description,
+                categories = categories.map { it.toDomain() },
+                ingredients = ingredients,
+                author = entity.author,
+                previewImageUrl = entity.previewImageUrl,
+                cookingTimeMinutes = entity.cookingTimeMinutes,
+                createdAt = entity.createdAt,
+                updatedAt = entity.updatedAt,
+                likesCount = entity.likesCount,
+                isFavorite = isRecipeFavorite(userId, entity.id),
+                isLiked = isRecipeLiked(userId, entity.id)
+            )
         }
     }
 
