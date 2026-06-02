@@ -39,6 +39,9 @@
         <activity
             android:name=".Finance.FinanceActivity"
             android:exported="false"/>
+        <activity
+            android:name=".Profile.ProfileActivity"
+            android:exported="false"/>
     </application>
 
 </manifest>
